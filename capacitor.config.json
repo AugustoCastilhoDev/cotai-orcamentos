@@ -1,0 +1,8 @@
+{
+  "appId": "br.com.castilhotech.cotai",
+  "appName": "Cotaí",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false
+  }
+}

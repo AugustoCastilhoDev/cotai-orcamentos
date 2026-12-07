@@ -1,5 +1,6 @@
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
+import { Capacitor } from '@capacitor/core'
 import 'bootstrap-icons/font/bootstrap-icons.css'
 import '@fontsource-variable/bricolage-grotesque'
 import './styles/main.scss'
@@ -39,4 +40,25 @@ async function bootstrap() {
   requestPersistentStorage()
 }
 
+/**
+ * Service worker do PWA.
+ * - Web: registra como antes (mesmo código que o vite-plugin-pwa injetava no index.html).
+ * - App nativo (Android/Capacitor): não registra, porque os arquivos já são carregados
+ *   localmente do APK; por segurança, remove qualquer SW que tenha ficado registrado.
+ */
+function setupServiceWorker() {
+  if (!('serviceWorker' in navigator)) return
+  if (Capacitor.isNativePlatform()) {
+    navigator.serviceWorker.getRegistrations()
+      .then((regs) => regs.forEach((r) => r.unregister()))
+      .catch(() => {})
+    return
+  }
+  const register = () => navigator.serviceWorker.register('/sw.js', { scope: '/' })
+  // Se a página já terminou de carregar, o evento "load" não dispara de novo
+  if (document.readyState === 'complete') register()
+  else window.addEventListener('load', register)
+}
+
+setupServiceWorker()
 bootstrap()

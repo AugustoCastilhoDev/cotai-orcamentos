@@ -11,6 +11,9 @@ export default defineConfig({
     vue(),
     VitePWA({
       registerType: 'autoUpdate',
+      // O registro do service worker é feito em src/main.js, só na versão web:
+      // no app Android (Capacitor) os arquivos já vêm dentro do APK e o SW atrapalharia.
+      injectRegister: false,
       includeAssets: ['favicon.png', 'apple-touch-icon.png'],
       manifest: {
         name: 'Cotaí - Orçamento pronto em 1 minuto',
