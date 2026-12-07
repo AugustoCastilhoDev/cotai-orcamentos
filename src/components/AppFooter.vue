@@ -1,6 +1,7 @@
 <script setup>
 import config from '@/config'
 import { usePlatform } from '@/composables/usePlatform'
+import { PRO_AVAILABLE } from '@/stores/pro'
 
 defineEmits(['support'])
 // Apoio via Pix só na web (a Google Play não permite pagamentos externos no app)
@@ -31,6 +32,10 @@ const publisherUrl = config.publisher.url
       <RouterLink to="/privacidade">Privacidade</RouterLink>
       <span aria-hidden="true">·</span>
       <RouterLink to="/sobre">Sobre</RouterLink>
+    </p>
+    <!-- Cotaí Pro (só no app Android) -->
+    <p v-if="PRO_AVAILABLE" class="mb-2">
+      <RouterLink to="/pro" class="fw-semibold"><i class="bi bi-gem"></i> {{ config.appName }} Pro</RouterLink>
     </p>
     <p v-if="hasPix" class="mb-2">
       <button type="button" class="btn btn-link btn-support p-0" @click="$emit('support')">

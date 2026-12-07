@@ -4,6 +4,7 @@ import { db, plain } from '@/db'
 import { calcTotals } from '@/utils/money'
 import { todayISO } from '@/utils/format'
 import { useCompanyStore } from './company'
+import { useProStore } from './pro'
 
 export const STATUSES = {
   rascunho: { label: 'Rascunho', color: 'secondary', icon: 'bi-pencil' },
@@ -18,8 +19,29 @@ export function newItemUid() {
   return `${Date.now().toString(36)}-${uidCounter}`
 }
 
-export function formatQuoteNumber(year, seq) {
-  return `${year}-${String(seq).padStart(4, '0')}`
+/** Numeração padrão: "2026-0001" (é a de sempre na web e no app sem Pro). */
+export const DEFAULT_NUMBERING = Object.freeze({ prefix: '', includeYear: true, digits: 4 })
+
+/**
+ * Monta o número do orçamento.
+ * Com numeração personalizada (Cotaí Pro): prefixo opcional, ano opcional e quantidade de dígitos.
+ * Ex.: { prefix: 'ORC-', includeYear: false, digits: 3 } → "ORC-042".
+ */
+export function formatQuoteNumber(year, seq, numbering = DEFAULT_NUMBERING) {
+  const n = { ...DEFAULT_NUMBERING, ...numbering }
+  const digits = Math.min(Math.max(Number(n.digits) || 4, 1), 8)
+  return `${n.prefix || ''}${n.includeYear ? `${year}-` : ''}${String(seq).padStart(digits, '0')}`
+}
+
+/** Contador usado: um por ano, ou um único contador quando o ano não faz parte do número. */
+function counterKey(year, numbering) {
+  return { ...DEFAULT_NUMBERING, ...numbering }.includeYear ? `counter-${year}` : 'counter-all'
+}
+
+/** Numeração em vigor: a personalizada só vale com o Pro ativo; senão, a padrão. */
+function activeNumbering() {
+  const pro = useProStore()
+  return pro.can('customNumbering') ? { ...DEFAULT_NUMBERING, ...useCompanyStore().data.numbering } : DEFAULT_NUMBERING
 }
 
 export const useQuotesStore = defineStore('quotes', () => {
@@ -61,8 +83,21 @@ export const useQuotesStore = defineStore('quotes', () => {
 
   /** Próximo número do ano (apenas para exibição; o definitivo é reservado ao salvar). */
   async function peekNextNumber(year = todayISO().slice(0, 4)) {
-    const rec = await db.settings.get(`counter-${year}`)
-    return formatQuoteNumber(year, (rec?.value || 0) + 1)
+    const numbering = activeNumbering()
+    const rec = await db.settings.get(counterKey(year, numbering))
+    return formatQuoteNumber(year, (rec?.value || 0) + 1, numbering)
+  }
+
+  /** Próxima sequência para uma numeração (tela Minha empresa, Cotaí Pro). */
+  async function getNextSeq(numbering, year = todayISO().slice(0, 4)) {
+    const rec = await db.settings.get(counterKey(year, numbering))
+    return (rec?.value || 0) + 1
+  }
+
+  /** Define a próxima sequência (ex.: continuar a numeração de outro sistema). */
+  async function setNextSeq(numbering, next, year = todayISO().slice(0, 4)) {
+    const value = Math.max(Math.floor(Number(next)) - 1, 0)
+    await db.settings.put({ key: counterKey(year, numbering), value })
   }
 
   async function save(quote) {
@@ -76,12 +111,13 @@ export const useQuotesStore = defineStore('quotes', () => {
         delete record.id
         record.createdAt = now
         const year = (record.date || todayISO()).slice(0, 4)
-        const key = `counter-${year}`
+        const numbering = activeNumbering()
+        const key = counterKey(year, numbering)
         let seq = ((await db.settings.get(key))?.value || 0) + 1
-        // Evita colisão com números vindos de um backup importado
-        while (await db.quotes.where('number').equals(formatQuoteNumber(year, seq)).count()) seq += 1
+        // Evita colisão com números já usados (backup importado, troca de formato, próximo número reduzido)
+        while (await db.quotes.where('number').equals(formatQuoteNumber(year, seq, numbering)).count()) seq += 1
         await db.settings.put({ key, value: seq })
-        record.number = formatQuoteNumber(year, seq)
+        record.number = formatQuoteNumber(year, seq, numbering)
       }
       record.id = await db.quotes.put(record)
     })
@@ -112,5 +148,5 @@ export const useQuotesStore = defineStore('quotes', () => {
     await load()
   }
 
-  return { items, sorted, load, getById, blank, peekNextNumber, save, setStatus, duplicate, remove }
+  return { items, sorted, load, getById, blank, peekNextNumber, getNextSeq, setNextSeq, save, setStatus, duplicate, remove }
 })

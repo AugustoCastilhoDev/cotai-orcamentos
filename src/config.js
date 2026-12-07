@@ -22,6 +22,23 @@ export default {
     instagram: 'castilho_tech'
   },
 
+  // Cotaí Pro: compra única pela Google Play (só no app Android; na web não aparece)
+  pro: {
+    // Id do produto "não consumível" cadastrado no Play Console (não alterar depois de publicado)
+    productId: 'cotai_pro',
+    // Preço exibido no modo de simulação (VITE_BILLING_MOCK=true). O preço real vem da loja.
+    mockPrice: 'R$ 19,90',
+    // Recursos que fazem parte do Pro. false = o recurso some do app (para todos).
+    features: {
+      // Remove o rodapé "Gerado com Cotaí" do PDF
+      removeFooter: true,
+      // Modelos extras de layout do PDF (Moderno e Minimalista)
+      extraTemplates: true,
+      // Prefixo e numeração personalizados dos orçamentos
+      customNumbering: true
+    }
+  },
+
   // Apoio ao projeto via Pix (QR Code estático, gerado no próprio aparelho)
   pix: {
     // Chave Pix: e-mail, CPF/CNPJ (só números), telefone no formato +5532999998888

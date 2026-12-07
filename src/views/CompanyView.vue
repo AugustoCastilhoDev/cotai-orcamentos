@@ -1,22 +1,63 @@
 <script setup>
-import { ref, reactive, computed } from 'vue'
+import { ref, reactive, computed, watch, onMounted } from 'vue'
 import { onBeforeRouteLeave } from 'vue-router'
 import MaskedInput from '@/components/MaskedInput.vue'
 import { useCompanyStore } from '@/stores/company'
+import { useQuotesStore, formatQuoteNumber } from '@/stores/quotes'
+import { useProStore } from '@/stores/pro'
 import { useUiStore } from '@/stores/ui'
 import { validateContact } from '@/utils/validation'
 import { resizeImageFile } from '@/utils/image'
+import { PDF_TEMPLATES } from '@/utils/pdfTemplates'
+import { todayISO } from '@/utils/format'
 
 const company = useCompanyStore()
+const quotes = useQuotesStore()
+const pro = useProStore()
 const ui = useUiStore()
 
-const form = ref({ ...company.data })
-const snapshot = ref(JSON.stringify(form.value))
+// Cópia profunda: o formulário não pode alterar os dados da empresa antes de salvar
+const form = ref(JSON.parse(JSON.stringify(company.data)))
 const errors = reactive({})
 const saving = ref(false)
 const logoInput = ref(null)
 
-const dirty = computed(() => JSON.stringify(form.value) !== snapshot.value)
+// ---------- Cotaí Pro (só no app Android; na web estes blocos não aparecem) ----------
+const showTemplates = pro.hasFeature('extraTemplates')
+const showNumbering = pro.hasFeature('customNumbering')
+const canTemplates = computed(() => pro.can('extraTemplates'))
+const canNumbering = computed(() => pro.can('customNumbering'))
+
+// Próximo número da sequência (fica no contador do banco, não nos dados da empresa)
+const nextSeq = ref(1)
+const nextSeqSaved = ref(1)
+async function loadNextSeq() {
+  nextSeq.value = nextSeqSaved.value = await quotes.getNextSeq(form.value.numbering)
+}
+onMounted(() => {
+  if (showNumbering) loadNextSeq()
+})
+// Com ou sem o ano, o contador muda (um por ano ou um único)
+watch(
+  () => form.value.numbering.includeYear,
+  () => showNumbering && loadNextSeq()
+)
+const numberPreview = computed(() =>
+  formatQuoteNumber(todayISO().slice(0, 4), Number(nextSeq.value) || 1, form.value.numbering)
+)
+// Sem Pro, a numeração é a padrão (ex.: 2026-0001)
+const defaultPreview = formatQuoteNumber(todayISO().slice(0, 4), 1)
+
+// Modelo usado de fato no PDF: sem Pro é sempre o Clássico
+const effectiveTemplate = computed(() => (canTemplates.value ? form.value.pdfTemplate : 'classico'))
+
+function pickTemplate(t) {
+  if (t.pro && !canTemplates.value) return
+  form.value.pdfTemplate = t.id
+}
+
+const snapshot = ref(JSON.stringify(form.value))
+const dirty = computed(() => JSON.stringify(form.value) !== snapshot.value || nextSeq.value !== nextSeqSaved.value)
 const COLORS = ['#0f52ba', '#0b7a9c', '#198754', '#2f3e46', '#6f42c1', '#c2410c', '#b91c1c', '#111827']
 
 onBeforeRouteLeave(async () => {
@@ -46,6 +87,13 @@ function validate() {
   const result = validateContact(form.value, { nameLabel: 'Nome da empresa' })
   const days = Number(form.value.validityDays)
   if (!Number.isInteger(days) || days < 1 || days > 365) result.validityDays = 'Informe entre 1 e 365 dias'
+  if (showNumbering && canNumbering.value) {
+    if (!/^[A-Za-z0-9._/-]{0,10}$/.test(form.value.numbering.prefix || '')) {
+      result.prefix = 'Até 10 caracteres: letras sem acento, números, - _ . /'
+    }
+    const n = Number(nextSeq.value)
+    if (!Number.isInteger(n) || n < 1 || n > 99999999) result.nextSeq = 'Informe um número inteiro a partir de 1'
+  }
   Object.keys(errors).forEach((k) => delete errors[k])
   Object.assign(errors, result)
   return Object.keys(result).length === 0
@@ -59,6 +107,11 @@ async function save() {
   saving.value = true
   try {
     await company.save({ ...form.value, name: form.value.name.trim() })
+    // Cotaí Pro: grava o próximo número só se ele foi alterado
+    if (showNumbering && canNumbering.value && nextSeq.value !== nextSeqSaved.value) {
+      await quotes.setNextSeq(form.value.numbering, nextSeq.value)
+      nextSeqSaved.value = nextSeq.value
+    }
     snapshot.value = JSON.stringify(form.value)
     ui.toast('Dados da empresa salvos.')
   } catch (err) {
@@ -151,6 +204,98 @@ async function save() {
               </div>
             </div>
           </div>
+        </div>
+      </div>
+
+      <!-- Cotaí Pro: modelo do PDF (só no app Android) -->
+      <div v-if="showTemplates" class="card mb-3">
+        <div class="card-body">
+          <h2 class="section-title">
+            <i class="bi bi-layout-text-window-reverse" aria-hidden="true"></i>Modelo do PDF
+            <span v-if="!canTemplates" class="badge-pro ms-auto"><i class="bi bi-gem"></i> Pro</span>
+          </h2>
+          <div class="row g-2" role="radiogroup" aria-label="Modelo do PDF">
+            <div v-for="t in PDF_TEMPLATES" :key="t.id" class="col-12 col-md-4">
+              <button
+                type="button"
+                role="radio"
+                class="template-option w-100 text-start"
+                :class="{ active: effectiveTemplate === t.id, locked: t.pro && !canTemplates }"
+                :aria-checked="effectiveTemplate === t.id"
+                :disabled="t.pro && !canTemplates"
+                @click="pickTemplate(t)"
+              >
+                <span class="d-flex align-items-center justify-content-between">
+                  <span class="fw-semibold">{{ t.name }}</span>
+                  <i v-if="t.pro && !canTemplates" class="bi bi-lock-fill text-secondary" aria-label="Recurso Pro"></i>
+                  <i v-else-if="effectiveTemplate === t.id" class="bi bi-check-circle-fill text-primary"></i>
+                </span>
+                <span class="d-block small text-secondary">{{ t.description }}</span>
+              </button>
+            </div>
+          </div>
+          <p v-if="!canTemplates" class="small mt-2 mb-0">
+            <RouterLink to="/pro">Libere os modelos Moderno e Minimalista com o Cotaí Pro →</RouterLink>
+          </p>
+        </div>
+      </div>
+
+      <!-- Cotaí Pro: numeração personalizada (só no app Android) -->
+      <div v-if="showNumbering" class="card mb-3">
+        <div class="card-body">
+          <h2 class="section-title">
+            <i class="bi bi-123" aria-hidden="true"></i>Numeração dos orçamentos
+            <span v-if="!canNumbering" class="badge-pro ms-auto"><i class="bi bi-gem"></i> Pro</span>
+          </h2>
+          <fieldset :disabled="!canNumbering">
+            <div class="row g-3">
+              <div class="col-6 col-md-3">
+                <label class="form-label" for="c-prefix">Prefixo</label>
+                <input
+                  id="c-prefix"
+                  v-model.trim="form.numbering.prefix"
+                  class="form-control"
+                  :class="{ 'is-invalid': errors.prefix }"
+                  maxlength="10"
+                  placeholder="Ex.: ORC-"
+                  autocapitalize="characters"
+                />
+                <div class="invalid-feedback">{{ errors.prefix }}</div>
+              </div>
+              <div class="col-6 col-md-3">
+                <label class="form-label" for="c-digits">Dígitos</label>
+                <select id="c-digits" v-model.number="form.numbering.digits" class="form-select">
+                  <option v-for="d in [2, 3, 4, 5, 6]" :key="d" :value="d">{{ d }} ({{ '0'.repeat(d - 1) }}1)</option>
+                </select>
+              </div>
+              <div class="col-6 col-md-3">
+                <label class="form-label" for="c-next">Próximo número</label>
+                <input
+                  id="c-next"
+                  v-model.number="nextSeq"
+                  type="number"
+                  min="1"
+                  inputmode="numeric"
+                  class="form-control"
+                  :class="{ 'is-invalid': errors.nextSeq }"
+                />
+                <div class="invalid-feedback">{{ errors.nextSeq }}</div>
+              </div>
+              <div class="col-6 col-md-3 d-flex align-items-end">
+                <div class="form-check form-switch mb-2">
+                  <input id="c-year" v-model="form.numbering.includeYear" class="form-check-input" type="checkbox" role="switch" />
+                  <label class="form-check-label" for="c-year">Incluir o ano</label>
+                </div>
+              </div>
+            </div>
+          </fieldset>
+          <p class="small mt-3 mb-0">
+            Próximo orçamento: <strong class="tabular">Nº {{ canNumbering ? numberPreview : defaultPreview }}</strong>
+            <span v-if="canNumbering" class="text-secondary"> · vale para os novos orçamentos; os já criados mantêm o número.</span>
+          </p>
+          <p v-if="!canNumbering" class="small mt-2 mb-0">
+            <RouterLink to="/pro">Personalize a numeração com o Cotaí Pro →</RouterLink>
+          </p>
         </div>
       </div>
 

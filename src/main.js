@@ -14,6 +14,7 @@ import { useCompanyStore } from './stores/company'
 import { useClientsStore } from './stores/clients'
 import { useCatalogStore } from './stores/catalog'
 import { useQuotesStore } from './stores/quotes'
+import { useProStore, PRO_AVAILABLE } from './stores/pro'
 
 async function bootstrap() {
   const app = createApp(App)
@@ -50,6 +51,8 @@ async function bootstrap() {
   app.mount('#app')
   native?.initNative(router)
   native?.hideSplash()
+  // Cotaí Pro (só no app): confere a compra na Google Play e confirma compras pendentes
+  if (PRO_AVAILABLE) useProStore().init()
   requestPersistentStorage()
 }
 

@@ -3,6 +3,7 @@ import config from '@/config'
 import InstallButton from './InstallButton.vue'
 import { useInstall } from '@/composables/useInstall'
 import { usePlatform } from '@/composables/usePlatform'
+import { useProStore, PRO_AVAILABLE } from '@/stores/pro'
 
 defineEmits(['support'])
 
@@ -16,6 +17,7 @@ const links = [
 // Apoio via Pix só na web (a Google Play não permite pagamentos externos no app)
 const hasPix = !!config.pix.key && usePlatform().isWeb
 const { mode, canOffer } = useInstall()
+const pro = useProStore()
 </script>
 
 <template>
@@ -48,6 +50,10 @@ const { mode, canOffer } = useInstall()
         <button v-if="hasPix" type="button" class="btn btn-link btn-support d-md-none px-2" @click="$emit('support')">
           <i class="bi bi-heart-fill heart-beat"></i> Apoie
         </button>
+        <!-- Cotaí Pro (só no app Android) -->
+        <RouterLink v-if="PRO_AVAILABLE" to="/pro" class="btn btn-pro-nav" :class="{ 'is-pro': pro.isPro }">
+          <i class="bi bi-gem"></i> {{ pro.isPro ? 'Pro' : 'Seja Pro' }}
+        </RouterLink>
       </div>
     </div>
   </header>

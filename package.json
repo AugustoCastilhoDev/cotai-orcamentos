@@ -8,6 +8,8 @@
     "build": "vite build",
     "build:web": "vite build",
     "build:android": "vite build && cap sync android",
+    "build:android:mock": "vite build --mode mock && cap sync android",
+    "dev:mock": "vite --mode mock",
     "open:android": "cap open android",
     "preview": "vite preview"
   },
@@ -22,6 +24,7 @@
     "@fontsource-variable/bricolage-grotesque": "^5.3.0",
     "bootstrap": "^5.3.8",
     "bootstrap-icons": "^1.13.2",
+    "cordova-plugin-purchase": "^13.20.0",
     "dexie": "^4.4.6",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.8",

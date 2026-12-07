@@ -576,6 +576,64 @@ $status-colors: (
   border-radius: 999px;
 }
 
+// Botão "Seja Pro" do topo (só aparece no app Android)
+// Usa as variáveis do Bootstrap para o estilo valer também no hover/toque (no celular o
+// hover "gruda" depois do toque e a regra .btn:hover apagaria o fundo).
+.btn-pro-nav {
+  --bs-btn-color: #{$safira};
+  --bs-btn-bg: #{rgba($safira, 0.08)};
+  --bs-btn-border-color: #{rgba($safira, 0.25)};
+  --bs-btn-hover-color: #{$safira};
+  --bs-btn-hover-bg: #{rgba($safira, 0.14)};
+  --bs-btn-hover-border-color: #{rgba($safira, 0.35)};
+  --bs-btn-active-color: #{$safira};
+  --bs-btn-active-bg: #{rgba($safira, 0.18)};
+  --bs-btn-active-border-color: #{rgba($safira, 0.35)};
+  white-space: nowrap;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 0.3rem 0.8rem;
+
+  &.is-pro {
+    --bs-btn-color: #fff;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-active-color: #fff;
+    --bs-btn-border-color: transparent;
+    --bs-btn-hover-border-color: transparent;
+    --bs-btn-active-border-color: transparent;
+    background-image: linear-gradient(135deg, $safira, $info);
+  }
+}
+
+// Selo "Pro" nos títulos de recursos bloqueados (tela Minha empresa, só no app)
+.badge-pro {
+  font-family: $font-family-sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: $safira;
+  background: rgba($safira, 0.1);
+  border-radius: 999px;
+  padding: 0.2rem 0.55rem;
+}
+
+// Opções de modelo do PDF (Cotaí Pro)
+.template-option {
+  background: #fff;
+  border: 1.5px solid $border-color;
+  border-radius: $border-radius;
+  padding: 0.7rem 0.85rem;
+  min-height: 100%;
+
+  &.active {
+    border-color: $safira;
+    background: rgba($safira, 0.04);
+  }
+
+  &.locked {
+    opacity: 0.6;
+  }
+}
+
 // App Android: a faixa da barra de status (altura da safe area do topo) recebe a cor da marca.
 // A classe .is-native é colocada por src/native.js; na web esta regra não se aplica.
 html.is-native .top-nav {

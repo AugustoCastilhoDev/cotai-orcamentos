@@ -1,5 +1,6 @@
 import { useCompanyStore } from '@/stores/company'
 import { useUiStore } from '@/stores/ui'
+import { useProStore } from '@/stores/pro'
 import { downloadBlob, saveFile, sharePdf, quoteSummaryText, whatsappUrl } from './useShare'
 
 /** Carrega o gerador de PDF antecipadamente (jsPDF é pesado). */
@@ -11,10 +12,16 @@ export function preloadPdf() {
 export function useQuoteActions() {
   const company = useCompanyStore()
   const ui = useUiStore()
+  const pro = useProStore()
 
   async function makePdf(quote) {
     const { buildQuotePdf } = await preloadPdf()
-    return buildQuotePdf(quote, company.data)
+    // Cotaí Pro: modelo escolhido e rodapé sem "Gerado com Cotaí". Sem Pro (e na web): PDF de sempre.
+    const options = {
+      template: pro.can('extraTemplates') ? company.data.pdfTemplate : 'classico',
+      showBranding: !pro.can('removeFooter')
+    }
+    return buildQuotePdf(quote, company.data, options)
   }
 
   async function downloadPdf(quote) {

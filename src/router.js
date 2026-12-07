@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import QuotesView from './views/QuotesView.vue'
 import config from './config'
+import { PRO_AVAILABLE } from './stores/pro'
 
 const routes = [
   { path: '/', name: 'quotes', component: QuotesView, meta: { title: 'Orçamentos' } },
@@ -12,6 +13,14 @@ const routes = [
   { path: '/backup', name: 'backup', component: () => import('./views/BackupView.vue'), meta: { title: 'Backup' } },
   { path: '/sobre', name: 'about', component: () => import('./views/AboutView.vue'), meta: { title: 'Sobre' } },
   { path: '/privacidade', name: 'privacy', component: () => import('./views/PrivacyView.vue'), meta: { title: 'Privacidade' } },
+  {
+    // Cotaí Pro: só existe no app Android; na web volta para o início
+    path: '/pro',
+    name: 'pro',
+    component: () => import('./views/ProView.vue'),
+    meta: { title: 'Cotaí Pro' },
+    beforeEnter: () => (PRO_AVAILABLE ? true : { name: 'quotes' })
+  },
   { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('./views/NotFoundView.vue'), meta: { title: 'Página não encontrada' } }
 ]
 
