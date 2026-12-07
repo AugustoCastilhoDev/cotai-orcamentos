@@ -1,6 +1,6 @@
 import { useCompanyStore } from '@/stores/company'
 import { useUiStore } from '@/stores/ui'
-import { downloadBlob, sharePdf, quoteSummaryText, whatsappUrl } from './useShare'
+import { downloadBlob, saveFile, sharePdf, quoteSummaryText, whatsappUrl } from './useShare'
 
 /** Carrega o gerador de PDF antecipadamente (jsPDF é pesado). */
 export function preloadPdf() {
@@ -20,8 +20,9 @@ export function useQuoteActions() {
   async function downloadPdf(quote) {
     try {
       const { blob, fileName } = await makePdf(quote)
-      downloadBlob(blob, fileName)
-      ui.toast('PDF gerado.')
+      // Web: download pelo navegador. Android: salvo em Documentos/Cotai.
+      const { location } = await saveFile(blob, fileName)
+      ui.toast(location ? `PDF salvo em ${location}.` : 'PDF gerado.')
     } catch (err) {
       console.error(err)
       ui.toast('Não foi possível gerar o PDF.', 'danger')

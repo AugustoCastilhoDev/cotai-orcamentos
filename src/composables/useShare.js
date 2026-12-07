@@ -1,7 +1,26 @@
 import { formatMoney, formatDate, addDaysISO, onlyDigits } from '@/utils/format'
 import { calcTotals } from '@/utils/money'
+import { platform } from './usePlatform'
 
-/** Faz o download de um Blob com o nome informado. */
+// Funções de arquivo do app Android: carregadas só no app nativo (não entram no carregamento da web)
+const nativeFiles = () => import('./useNativeFiles')
+
+/**
+ * Salva um arquivo gerado pelo app.
+ * - Web: download pelo navegador (comportamento de sempre).
+ * - Android: grava em Documentos/Cotai.
+ * Retorna { location } com o local onde ficou salvo (null na web).
+ */
+export async function saveFile(blob, fileName) {
+  if (!platform.isNative) {
+    downloadBlob(blob, fileName)
+    return { location: null }
+  }
+  const { saveToDocuments } = await nativeFiles()
+  return saveToDocuments(blob, fileName)
+}
+
+/** Faz o download de um Blob com o nome informado (versão web). */
 export function downloadBlob(blob, fileName) {
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
@@ -15,6 +34,8 @@ export function downloadBlob(blob, fileName) {
 }
 
 export function canShareFiles() {
+  // No Android o compartilhamento nativo (@capacitor/share) sempre está disponível
+  if (platform.isNative) return true
   try {
     const probe = new File(['x'], 'teste.pdf', { type: 'application/pdf' })
     return !!(navigator.canShare && navigator.canShare({ files: [probe] }))
@@ -29,6 +50,10 @@ export function canShareFiles() {
  * (o navegador exige um novo toque porque a geração do PDF demorou).
  */
 export async function sharePdf(blob, fileName, { title, text } = {}) {
+  if (platform.isNative) {
+    const { shareFile } = await nativeFiles()
+    return shareFile(blob, fileName, { title, text, dialogTitle: 'Enviar orçamento' })
+  }
   const file = new File([blob], fileName, { type: 'application/pdf' })
   if (!navigator.canShare || !navigator.canShare({ files: [file] })) return 'unsupported'
   try {

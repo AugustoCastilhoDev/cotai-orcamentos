@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Azul Safira, cor da marca Cotaí (mesma do theme_color do PWA) -->
+    <color name="cotai_brand">#0F52BA</color>
+</resources>

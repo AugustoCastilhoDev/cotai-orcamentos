@@ -2,6 +2,7 @@
 import config from '@/config'
 import InstallButton from './InstallButton.vue'
 import { useInstall } from '@/composables/useInstall'
+import { usePlatform } from '@/composables/usePlatform'
 
 defineEmits(['support'])
 
@@ -12,7 +13,8 @@ const links = [
   { to: '/empresa', label: 'Empresa', icon: 'bi-building' },
   { to: '/backup', label: 'Backup', icon: 'bi-cloud-arrow-down' }
 ]
-const hasPix = !!config.pix.key
+// Apoio via Pix só na web (a Google Play não permite pagamentos externos no app)
+const hasPix = !!config.pix.key && usePlatform().isWeb
 const { mode, canOffer } = useInstall()
 </script>
 

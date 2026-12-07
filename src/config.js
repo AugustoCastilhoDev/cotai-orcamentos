@@ -19,7 +19,7 @@ export default {
     whatsapp: '5532999669302',
     whatsappMessage: 'Olá! Vim pelo Cotaí e gostaria de falar sobre um sistema sob medida.',
     // Instagram (usuário sem @). Deixe '' para não exibir.
-    instagram: 'augustocastilho_dev'
+    instagram: 'castilho_tech'
   },
 
   // Apoio ao projeto via Pix (QR Code estático, gerado no próprio aparelho)

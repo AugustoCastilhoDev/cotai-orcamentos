@@ -1,4 +1,5 @@
 import { ref, computed } from 'vue'
+import { platform } from './usePlatform'
 
 /**
  * Instalação do PWA.
@@ -21,6 +22,8 @@ const isMobile = isIos || isAndroid
 const isInAppBrowser = /Instagram|FBAN|FBAV|FB_IAB|WhatsApp|Line\/|Twitter|LinkedInApp|TikTok|musical_ly/i.test(ua)
 
 function detectStandalone() {
+  // No app da Google Play já está instalado: nunca oferece "Instalar"
+  if (platform.isNative) return true
   try {
     return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true
   } catch {

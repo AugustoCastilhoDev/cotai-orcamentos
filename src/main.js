@@ -20,6 +20,16 @@ async function bootstrap() {
   const pinia = createPinia()
   app.use(pinia)
 
+  // Ajustes do app Android (status bar, splash, botão voltar). Na web nem é baixado.
+  let native = null
+  if (Capacitor.isNativePlatform()) {
+    try {
+      native = await import('./native')
+    } catch (err) {
+      console.error('Falha ao carregar ajustes nativos:', err) // o app segue funcionando sem eles
+    }
+  }
+
   try {
     await Promise.all([
       useCompanyStore().load(),
@@ -32,11 +42,14 @@ async function bootstrap() {
     document.getElementById('app').innerHTML =
       '<div style="padding:2rem;font-family:system-ui">Não foi possível abrir o banco de dados local. ' +
       'Verifique se o navegador não está em modo privativo ou bloqueando o armazenamento de sites.</div>'
+    native?.hideSplash()
     return
   }
 
   app.use(router)
   app.mount('#app')
+  native?.initNative(router)
+  native?.hideSplash()
   requestPersistentStorage()
 }
 

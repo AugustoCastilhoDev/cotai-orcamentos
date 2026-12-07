@@ -576,6 +576,35 @@ $status-colors: (
   border-radius: 999px;
 }
 
+// App Android: a faixa da barra de status (altura da safe area do topo) recebe a cor da marca.
+// A classe .is-native é colocada por src/native.js; na web esta regra não se aplica.
+html.is-native .top-nav {
+  background:
+    linear-gradient($safira, $safira) top / 100% env(safe-area-inset-top, 0px) no-repeat,
+    #fff;
+}
+
+// App Android: modais (inclusive os de tela cheia no celular) não podem ficar
+// embaixo da barra de status nem da barra de navegação. As faixas mantêm as cores
+// das barras (azul em cima, branco embaixo) mesmo com o fundo escurecido do modal.
+html.is-native .modal {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background:
+    linear-gradient($safira, $safira) top / 100% env(safe-area-inset-top, 0px) no-repeat,
+    linear-gradient(#fff, #fff) bottom / 100% env(safe-area-inset-bottom, 0px) no-repeat;
+}
+
+// App Android na horizontal: afasta o conteúdo do notch/câmera nas laterais
+html.is-native {
+  .top-nav,
+  .app-main,
+  .bottom-nav {
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+}
+
 // Topo no celular: botões sem quebra de linha; slogan some em telas estreitas
 .top-nav {
   .btn-support,

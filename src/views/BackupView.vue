@@ -1,6 +1,6 @@
 <script setup>
 import { ref, onMounted } from 'vue'
-import { exportBackup, readBackupFile, restoreBackup } from '@/composables/useBackup'
+import { exportBackup, readBackupFile, restoreBackup, shareBackupNative } from '@/composables/useBackup'
 import { useCompanyStore } from '@/stores/company'
 import { useClientsStore } from '@/stores/clients'
 import { useCatalogStore } from '@/stores/catalog'
@@ -29,7 +29,19 @@ onMounted(async () => {
 async function onExport() {
   try {
     const counts = await exportBackup()
-    ui.toast(`Backup gerado: ${counts.quotes} orçamentos, ${counts.clients} clientes, ${counts.catalog} itens.`)
+    const resumo = `${counts.quotes} orçamentos, ${counts.clients} clientes, ${counts.catalog} itens`
+    if (!counts.location) {
+      ui.toast(`Backup gerado: ${resumo}.`)
+      return
+    }
+    // Android: além de salvar no celular, oferece guardar uma cópia fora dele (Drive, e-mail...)
+    ui.toast(`Backup salvo em ${counts.location} (${resumo}).`, 'success', 6000)
+    try {
+      await shareBackupNative(counts.blob, counts.fileName)
+    } catch (err) {
+      // O backup já foi salvo; só o envio da cópia falhou
+      console.warn('Compartilhamento do backup falhou:', err)
+    }
   } catch (err) {
     console.error(err)
     ui.toast('Não foi possível gerar o backup.', 'danger')

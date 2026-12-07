@@ -5,8 +5,11 @@ import AppFooter from './components/AppFooter.vue'
 import ToastContainer from './components/ToastContainer.vue'
 import ConfirmDialog from './components/ConfirmDialog.vue'
 import SupportPixModal from './components/SupportPixModal.vue'
+import { usePlatform } from './composables/usePlatform'
 
 const showSupport = ref(false)
+// A Google Play não permite pagamentos fora da loja: o apoio via Pix existe só na versão web
+const { isWeb } = usePlatform()
 </script>
 
 <template>
@@ -19,5 +22,5 @@ const showSupport = ref(false)
   </main>
   <ToastContainer />
   <ConfirmDialog />
-  <SupportPixModal :show="showSupport" @close="showSupport = false" />
+  <SupportPixModal v-if="isWeb" :show="showSupport" @close="showSupport = false" />
 </template>

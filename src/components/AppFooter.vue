@@ -1,7 +1,10 @@
 <script setup>
 import config from '@/config'
+import { usePlatform } from '@/composables/usePlatform'
 
 defineEmits(['support'])
+// Apoio via Pix só na web (a Google Play não permite pagamentos externos no app)
+const hasPix = !!config.pix.key && usePlatform().isWeb
 const year = new Date().getFullYear()
 const publisherUrl = config.publisher.url
 </script>
@@ -29,7 +32,7 @@ const publisherUrl = config.publisher.url
       <span aria-hidden="true">·</span>
       <RouterLink to="/sobre">Sobre</RouterLink>
     </p>
-    <p v-if="config.pix.key" class="mb-2">
+    <p v-if="hasPix" class="mb-2">
       <button type="button" class="btn btn-link btn-support p-0" @click="$emit('support')">
         <i class="bi bi-heart-fill heart-beat"></i> Apoie este projeto
       </button>

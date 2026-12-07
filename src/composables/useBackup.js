@@ -1,6 +1,7 @@
 import { db } from '@/db'
 import { todayISO } from '@/utils/format'
-import { downloadBlob } from './useShare'
+import { saveFile } from './useShare'
+import { platform } from './usePlatform'
 
 const APP_ID = 'cotai'
 const BACKUP_VERSION = 1
@@ -19,8 +20,20 @@ export async function exportBackup() {
     data: { settings, clients, catalog, quotes }
   }
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
-  downloadBlob(blob, `backup-cotai-${todayISO()}.json`)
-  return { clients: clients.length, catalog: catalog.length, quotes: quotes.length }
+  // Web: download pelo navegador. Android: salvo em Documentos/Cotai.
+  const fileName = `backup-cotai-${todayISO()}.json`
+  const { location } = await saveFile(blob, fileName)
+  return { clients: clients.length, catalog: catalog.length, quotes: quotes.length, location, blob, fileName }
+}
+
+/**
+ * Só no Android: abre a janela de compartilhamento com o backup, para guardar uma cópia
+ * fora do celular (Google Drive, e-mail, WhatsApp...).
+ */
+export async function shareBackupNative(blob, fileName) {
+  if (!platform.isNative) return 'unsupported'
+  const { shareFile } = await import('./useNativeFiles')
+  return shareFile(blob, fileName, { title: 'Backup do Cotaí', dialogTitle: 'Guardar cópia do backup' })
 }
 
 /** Lê e valida o arquivo. Lança erro com mensagem amigável se for inválido. */

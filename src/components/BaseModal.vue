@@ -1,5 +1,6 @@
 <script setup>
 import { watch, onBeforeUnmount, useId } from 'vue'
+import { pushBackHandler } from '@/utils/backHandlers'
 
 const props = defineProps({
   show: { type: Boolean, default: false },
@@ -14,12 +15,24 @@ function onKey(e) {
   if (e.key === 'Escape') emit('close')
 }
 
+// Botão "voltar" do Android fecha o modal aberto (ver utils/backHandlers.js)
+let removeBackHandler = null
+function releaseBackHandler() {
+  removeBackHandler?.()
+  removeBackHandler = null
+}
+
 watch(
   () => props.show,
   (open) => {
     document.body.classList.toggle('modal-open', open)
-    if (open) document.addEventListener('keydown', onKey)
-    else document.removeEventListener('keydown', onKey)
+    if (open) {
+      document.addEventListener('keydown', onKey)
+      if (!removeBackHandler) removeBackHandler = pushBackHandler(() => emit('close'))
+    } else {
+      document.removeEventListener('keydown', onKey)
+      releaseBackHandler()
+    }
   },
   { immediate: true }
 )
@@ -27,6 +40,7 @@ watch(
 onBeforeUnmount(() => {
   document.body.classList.remove('modal-open')
   document.removeEventListener('keydown', onKey)
+  releaseBackHandler()
 })
 </script>
 
