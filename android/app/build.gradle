@@ -7,14 +7,26 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+// ---------- Assinatura do release (chave de upload da Google Play) ----------
+// Os dados ficam em android/keystore.properties, que NÃO vai para o git (veja keystore.properties.example).
+// A keystore (.jks) fica fora da pasta do projeto. As senhas também podem vir das variáveis de
+// ambiente COTAI_STORE_PASSWORD e COTAI_KEY_PASSWORD (têm prioridade sobre o arquivo).
+def keystorePropsFile = rootProject.file('keystore.properties')
+def keystoreProps = new Properties()
+if (keystorePropsFile.exists()) {
+    keystorePropsFile.withInputStream { keystoreProps.load(it) }
+}
+def hasReleaseSigning = keystoreProps['storeFile'] && file(keystoreProps['storeFile']).exists()
+
 android {
     namespace = "br.com.castilhotech.cotai"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "br.com.castilhotech.cotai"
         minSdkVersion rootProject.ext.minSdkVersion
+        // A cada nova versão enviada à Google Play: versionCode +1 (inteiro) e versionName novo
         versionCode 1
-        versionName "1.0"
+        versionName "1.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -22,8 +34,20 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (hasReleaseSigning) {
+            release {
+                storeFile file(keystoreProps['storeFile'])
+                storePassword System.getenv('COTAI_STORE_PASSWORD') ?: keystoreProps['storePassword']
+                keyAlias keystoreProps['keyAlias']
+                keyPassword System.getenv('COTAI_KEY_PASSWORD') ?: keystoreProps['keyPassword']
+            }
+        }
+    }
     buildTypes {
         release {
+            // Sem keystore.properties o release sai sem assinatura (e a Play recusa o envio)
+            if (hasReleaseSigning) signingConfig signingConfigs.release
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
@@ -42,6 +66,24 @@ dependencies {
 }
 
 apply from: 'capacitor.build.gradle'
+
+// ---------- Travas do build de release ----------
+// 1) Nunca gerar release com o modo de simulação do Cotaí Pro (npm run build:android:mock).
+//    O build mock inclui o módulo de simulação, que guarda a chave "cotai:pro-mock-owned".
+// 2) Nunca gerar release sem assinatura (a Google Play recusaria o arquivo).
+def webAssetsDir = file('src/main/assets/public/assets')
+tasks.register('checkReleaseReady') {
+    doLast {
+        def mockFile = webAssetsDir.exists() ? webAssetsDir.listFiles().find { it.name.endsWith('.js') && it.text.contains('cotai:pro-mock-owned') } : null
+        if (mockFile) {
+            throw new GradleException("Build de release com o MODO DE SIMULAÇÃO do Cotaí Pro (${mockFile.name}). Rode 'npm run build:android' (sem :mock) e tente de novo.")
+        }
+        if (!hasReleaseSigning) {
+            throw new GradleException('Assinatura não configurada: crie android/keystore.properties (veja keystore.properties.example).')
+        }
+    }
+}
+tasks.matching { it.name == 'preReleaseBuild' }.configureEach { dependsOn 'checkReleaseReady' }
 
 try {
     def servicesJSON = file('google-services.json')

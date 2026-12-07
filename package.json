@@ -9,6 +9,7 @@
     "build:web": "vite build",
     "build:android": "vite build && cap sync android",
     "build:android:mock": "vite build --mode mock && cap sync android",
+    "release:android": "npm run build:android && cd android && .\\gradlew.bat bundleRelease assembleRelease",
     "dev:mock": "vite --mode mock",
     "open:android": "cap open android",
     "preview": "vite preview"

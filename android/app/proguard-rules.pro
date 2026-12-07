@@ -19,3 +19,11 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# --- Cotaí ---
+# Plugins Cordova são carregados por reflexão (nome da classe em res/xml/config.xml).
+# Sem estas regras o R8 renomeia/remove as classes no build de release e a compra do
+# Cotaí Pro (cordova-plugin-purchase, pacote cc.fovea) para de funcionar.
+-keep class org.apache.cordova.** { *; }
+-keep public class * extends org.apache.cordova.CordovaPlugin { *; }
+-keep class cc.fovea.** { *; }

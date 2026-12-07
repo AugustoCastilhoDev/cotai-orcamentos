@@ -4,3 +4,8 @@ dev-dist
 *.local
 .DS_Store
 .wrangler
+
+# Chaves de assinatura do app Android e senhas (nunca versionar)
+*.jks
+*.keystore
+keystore.properties
