@@ -1,6 +1,10 @@
 <script setup>
 import config from '@/config'
 import { maskPhone } from '@/utils/masks'
+import { usePlatform } from '@/composables/usePlatform'
+
+// No app Android existe o Cotaí Pro (opcional); na web o app é totalmente gratuito
+const { isNative } = usePlatform()
 
 const p = config.publisher
 const phoneDisplay = maskPhone(p.whatsapp.replace(/^55/, ''))
@@ -23,8 +27,14 @@ const waLink = `https://wa.me/${p.whatsapp}?text=${encodeURIComponent(p.whatsapp
           pelo WhatsApp, tudo pelo celular.
         </p>
         <p class="mb-0">
-          O app é gratuito e seus dados ficam salvos apenas no seu aparelho. Nenhuma informação é enviada para
-          servidores.
+          <template v-if="isNative">
+            O app é gratuito para usar, com o {{ config.appName }} Pro opcional (compra única) para quem quer recursos
+            extras. Seus dados ficam salvos apenas no seu aparelho. Nenhuma informação é enviada para servidores.
+          </template>
+          <template v-else>
+            O app é gratuito e seus dados ficam salvos apenas no seu aparelho. Nenhuma informação é enviada para
+            servidores.
+          </template>
         </p>
       </div>
     </div>

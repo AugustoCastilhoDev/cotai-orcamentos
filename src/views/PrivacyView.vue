@@ -17,7 +17,8 @@ const p = config.publisher
         <h2 class="h6 fw-bold mt-4">Onde ficam os dados</h2>
         <p>
           Tudo o que você cadastra (dados da empresa, clientes, catálogo e orçamentos) é salvo apenas no banco de dados
-          local do seu navegador, neste aparelho. Os PDFs são gerados no próprio aparelho.
+          local deste aparelho: no navegador, na versão web, ou no próprio aplicativo, na versão Android. Os PDFs são
+          gerados no próprio aparelho.
         </p>
 
         <h2 class="h6 fw-bold mt-4">O que não fazemos</h2>
@@ -26,6 +27,19 @@ const p = config.publisher
           <li>Não usamos cookies de rastreamento, analytics ou anúncios.</li>
           <li>O app não faz chamadas de rede com seus dados. Depois de aberto pela primeira vez, ele funciona offline.</li>
         </ul>
+
+        <h2 class="h6 fw-bold mt-4">Compras pela Google Play (app Android)</h2>
+        <p>
+          No app Android, o recurso opcional <strong>{{ config.appName }} Pro</strong> é uma compra única feita pela
+          Google Play. O pagamento é processado pelo Google, de acordo com a
+          <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Política de Privacidade do Google</a>.
+          Nós não recebemos seus dados de pagamento, nome ou e-mail.
+        </p>
+        <p>
+          Para saber se o Pro já foi comprado, o app consulta a Google Play no próprio aparelho e guarda apenas essa
+          informação (comprado ou não) localmente. Nenhum dado de compra é enviado para servidores nossos. Reembolsos e
+          o histórico de compras ficam na sua conta Google Play.
+        </p>
 
         <h2 class="h6 fw-bold mt-4">Quando algo sai do aparelho</h2>
         <p>
@@ -40,11 +54,12 @@ const p = config.publisher
         </p>
 
         <h2 class="h6 fw-bold mt-4">Responsável</h2>
-        <p class="mb-0">
+        <p>
           O {{ config.appName }} é desenvolvido e mantido pela <strong>{{ p.legalName }}</strong>,
           CNPJ {{ p.cnpj }}, {{ p.city.replace(' - ', '/') }}. Dúvidas sobre privacidade:
           <a :href="`https://wa.me/${p.whatsapp}`" target="_blank" rel="noopener">fale conosco pelo WhatsApp</a>.
         </p>
+        <p class="small text-secondary mb-0">Última atualização: dezembro de 2026.</p>
       </div>
     </div>
   </section>
