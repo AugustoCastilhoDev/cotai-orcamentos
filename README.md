@@ -122,7 +122,7 @@ src/
 Desenvolvido por **Augusto Castilho**, da **Castilho Tech Soluções Digitais**, empresa de Leopoldina/MG especializada em
 software sob medida, automações e consultoria em tecnologia para pequenos e médios negócios.
 
-- Instagram: [@augustocastilho_dev](https://www.instagram.com/augustocastilho_dev/)
+- Instagram: [@castilho_tech](https://www.instagram.com/castilho_tech/)
 - WhatsApp: [(32) 99966-9302](https://wa.me/5532999669302)
 
 Precisa de um sistema sob medida para o seu negócio? **[Fale comigo no WhatsApp](https://wa.me/5532999669302)**
