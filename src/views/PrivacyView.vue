@@ -57,6 +57,9 @@ const p = config.publisher
         <p>
           O {{ config.appName }} é desenvolvido e mantido pela <strong>{{ p.legalName }}</strong>,
           CNPJ {{ p.cnpj }}, {{ p.city.replace(' - ', '/') }}. Dúvidas sobre privacidade:
+          <template v-if="p.email">
+            escreva para <a :href="`mailto:${p.email}`">{{ p.email }}</a> ou
+          </template>
           <a :href="`https://wa.me/${p.whatsapp}`" target="_blank" rel="noopener">fale conosco pelo WhatsApp</a>.
         </p>
         <p class="small text-secondary mb-0">Última atualização: dezembro de 2026.</p>

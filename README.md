@@ -316,6 +316,8 @@ dados.
 Desenvolvido por **Augusto Castilho**, da **Castilho Tech Soluções Digitais**, empresa de Leopoldina/MG especializada em
 software sob medida, automações e consultoria em tecnologia para pequenos e médios negócios.
 
+- Site: [castilhotech.dev.br](https://castilhotech.dev.br)
+- E-mail: [contato@castilhotech.dev.br](mailto:contato@castilhotech.dev.br)
 - Instagram: [@castilho_tech](https://www.instagram.com/castilho_tech/)
 - WhatsApp: [(32) 99966-9302](https://wa.me/5532999669302)
 

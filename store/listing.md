@@ -82,8 +82,8 @@ Dúvidas ou sugestões? Fale com a gente pelo WhatsApp, no próprio app.
 
 | Campo | Valor |
 |---|---|
-| E-mail de contato (obrigatório, público) | um e-mail da empresa (evite o pessoal) |
-| Site | https://cotai-orcamentos.pages.dev |
+| E-mail de contato (obrigatório, público) | contato@castilhotech.dev.br |
+| Site | https://castilhotech.dev.br (site da empresa; o app web fica em https://cotai-orcamentos.pages.dev) |
 | Telefone (opcional) | +55 32 99966-9302 |
 | Política de privacidade | https://cotai-orcamentos.pages.dev/privacidade |
 

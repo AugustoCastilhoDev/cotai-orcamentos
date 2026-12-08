@@ -9,6 +9,8 @@ const { isNative } = usePlatform()
 const p = config.publisher
 const phoneDisplay = maskPhone(p.whatsapp.replace(/^55/, ''))
 const waLink = `https://wa.me/${p.whatsapp}?text=${encodeURIComponent(p.whatsappMessage)}`
+// Endereço do site sem "https://" e sem barra final, só para exibir
+const siteDisplay = (p.url || '').replace(/^https?:\/\//, '').replace(/\/$/, '')
 </script>
 
 <template>
@@ -61,15 +63,23 @@ const waLink = `https://wa.me/${p.whatsapp}?text=${encodeURIComponent(p.whatsapp
           <i class="bi bi-whatsapp"></i> Fale com a gente no WhatsApp
         </a>
         <p class="text-secondary small mt-2 mb-0 tabular">{{ phoneDisplay }}</p>
-        <a
-          v-if="p.instagram"
-          :href="`https://www.instagram.com/${p.instagram}/`"
-          target="_blank"
-          rel="noopener"
-          class="btn btn-outline-secondary mt-3"
-        >
-          <i class="bi bi-instagram"></i> @{{ p.instagram }}
-        </a>
+        <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
+          <a v-if="p.url" :href="p.url" target="_blank" rel="noopener" class="btn btn-outline-secondary">
+            <i class="bi bi-globe"></i> {{ siteDisplay }}
+          </a>
+          <a
+            v-if="p.instagram"
+            :href="`https://www.instagram.com/${p.instagram}/`"
+            target="_blank"
+            rel="noopener"
+            class="btn btn-outline-secondary"
+          >
+            <i class="bi bi-instagram"></i> @{{ p.instagram }}
+          </a>
+        </div>
+        <p v-if="p.email" class="small mt-3 mb-0">
+          <a :href="`mailto:${p.email}`"><i class="bi bi-envelope"></i> {{ p.email }}</a>
+        </p>
       </div>
     </div>
 

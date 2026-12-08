@@ -14,7 +14,9 @@ export default {
     cnpj: '68.552.491/0001-17',
     city: 'Leopoldina - MG',
     // Link do nome da empresa no rodapé. Vazio = abre a página "Sobre" do próprio app.
-    url: '',
+    url: 'https://castilhotech.dev.br',
+    // E-mail de contato da empresa (Sobre, Privacidade e ficha da Google Play). Deixe '' para não exibir.
+    email: 'contato@castilhotech.dev.br',
     // WhatsApp de contato (DDI + DDD + número, só dígitos)
     whatsapp: '5532999669302',
     whatsappMessage: 'Olá! Vim pelo Cotaí e gostaria de falar sobre um sistema sob medida.',
